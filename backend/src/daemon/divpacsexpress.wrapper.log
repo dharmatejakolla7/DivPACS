@@ -1,0 +1,50 @@
+2027-01-01 00:04:54 - Starting C:\Program Files\nodejs\node.exe  --harmony C:\DivPACS\node_modules\node-windows\lib\wrapper.js --file C:\DivPACS\backend\src\server.js --scriptoptions= --log "DivPACSExpress wrapper" --grow 0.5 --wait 2 --maxrestarts 10 --abortonerror n --stopparentfirst undefined
+2027-01-01 00:04:54 - Started 3956
+2027-01-01 00:06:05 - Stopping divpacsexpress.exe
+2027-01-01 00:06:05 - ProcessKill 3956
+2027-01-01 00:06:05 - Found child process: 39472 Name: conhost.exe
+2027-01-01 00:06:05 - Found child process: 27512 Name: node.exe
+2027-01-01 00:06:06 - Stopping process 39472
+2027-01-01 00:06:06 - Send SIGINT 39472
+2027-01-01 00:06:06 - SIGINT to 39472 failed - Killing as fallback
+2027-01-01 00:06:06 - Stopping process 27512
+2027-01-01 00:06:06 - Send SIGINT 27512
+2027-01-01 00:06:06 - SIGINT to 27512 failed - Killing as fallback
+2027-01-01 00:06:06 - Stopping process 3956
+2027-01-01 00:06:06 - Send SIGINT 3956
+2027-01-01 00:06:06 - SIGINT to 3956 failed - Killing as fallback
+2027-01-01 00:06:06 - Finished divpacsexpress.exe
+2027-01-01 00:06:06 - Starting C:\Program Files\nodejs\node.exe  --harmony C:\DivPACS\node_modules\node-windows\lib\wrapper.js --file C:\DivPACS\backend\src\server.js --scriptoptions= --log "DivPACSExpress wrapper" --grow 0.5 --wait 2 --maxrestarts 10 --abortonerror n --stopparentfirst undefined
+2027-01-01 00:06:06 - Started 584
+2027-01-01 00:26:12 - Stopping divpacsexpress.exe
+2027-01-01 00:26:12 - ProcessKill 584
+2027-01-01 00:26:12 - Found child process: 19032 Name: conhost.exe
+2027-01-01 00:26:12 - Found child process: 42144 Name: node.exe
+2027-01-01 00:26:12 - Stopping process 19032
+2027-01-01 00:26:12 - Send SIGINT 19032
+2027-01-01 00:26:12 - SIGINT to 19032 failed - Killing as fallback
+2027-01-01 00:26:13 - Stopping process 42144
+2027-01-01 00:26:13 - Send SIGINT 42144
+2027-01-01 00:26:13 - SIGINT to 42144 failed - Killing as fallback
+2027-01-01 00:26:13 - Stopping process 584
+2027-01-01 00:26:13 - Send SIGINT 584
+2027-01-01 00:26:13 - SIGINT to 584 failed - Killing as fallback
+2027-01-01 00:26:13 - Finished divpacsexpress.exe
+2027-01-01 00:26:13 - Starting C:\Program Files\nodejs\node.exe  --harmony C:\DivPACS\node_modules\node-windows\lib\wrapper.js --file C:\DivPACS\backend\src\server.js --scriptoptions= --log "DivPACSExpress wrapper" --grow 0.5 --wait 2 --maxrestarts 10 --abortonerror n --stopparentfirst undefined
+2027-01-01 00:26:13 - Started 18508
+2027-01-01 00:39:09 - Stopping divpacsexpress.exe
+2027-01-01 00:39:09 - ProcessKill 18508
+2027-01-01 00:39:10 - Found child process: 49148 Name: conhost.exe
+2027-01-01 00:39:10 - Found child process: 44984 Name: node.exe
+2027-01-01 00:39:10 - Stopping process 49148
+2027-01-01 00:39:10 - Send SIGINT 49148
+2027-01-01 00:39:10 - SIGINT to 49148 failed - Killing as fallback
+2027-01-01 00:39:10 - Stopping process 44984
+2027-01-01 00:39:10 - Send SIGINT 44984
+2027-01-01 00:39:10 - SIGINT to 44984 failed - Killing as fallback
+2027-01-01 00:39:10 - Stopping process 18508
+2027-01-01 00:39:10 - Send SIGINT 18508
+2027-01-01 00:39:10 - SIGINT to 18508 failed - Killing as fallback
+2027-01-01 00:39:10 - Finished divpacsexpress.exe
+2027-01-01 00:39:11 - Starting C:\Program Files\nodejs\node.exe  --harmony C:\DivPACS\node_modules\node-windows\lib\wrapper.js --file C:\DivPACS\backend\src\server.js --scriptoptions= --log "DivPACSExpress wrapper" --grow 0.5 --wait 2 --maxrestarts 10 --abortonerror n --stopparentfirst undefined
+2027-01-01 00:39:11 - Started 48436

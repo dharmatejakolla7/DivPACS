@@ -1,0 +1,309 @@
+2026-12-31T18:31:37.185Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-5z4UoV\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:31:37.259Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-GWEKym\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:35:44.621Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:35:44.635Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8042
+2026-12-31T18:35:44.638Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8043
+2026-12-31T18:35:45.017Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:36:07.772Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:36:07.786Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8042
+2026-12-31T18:36:07.789Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8043
+2026-12-31T18:36:08.171Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:36:47.138Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T18:47:10.274Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-2j0dSM\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:47:10.308Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-hTsM5P\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:51:12.055Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-hwnzYo\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:51:12.122Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-GIqFL4\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:51:17.942Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-VkIDUF\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:51:18.012Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-wVuKQD\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:51:38.355Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:51:38.368Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8062
+2026-12-31T18:51:38.373Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8462
+2026-12-31T18:51:38.877Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:52:10.757Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-dpcWoC\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:52:10.821Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-2vXAiS\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:52:38.732Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:52:38.747Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8062
+2026-12-31T18:52:38.751Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8462
+2026-12-31T18:52:39.270Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:52:43.864Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T18:56:23.157Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:56:23.180Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8042
+2026-12-31T18:56:23.187Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8043
+2026-12-31T18:56:23.562Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:58:58.036Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-YBbCZZ\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:58:58.098Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-1MAauw\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T18:59:25.473Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T18:59:45.301Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T18:59:45.313Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8062
+2026-12-31T18:59:45.317Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8462
+2026-12-31T18:59:45.633Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T18:59:50.002Z [ERROR] GET /api/admin/roles failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T18:59:50.011Z [ERROR] GET /api/admin/users failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T18:59:50.020Z [ERROR] GET /api/patients failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T18:59:51.949Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T19:00:11.388Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-jwl6MB\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:00:11.460Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-QavZRU\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:00:18.460Z [ERROR] GET /api/admin/roles failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:00:18.470Z [ERROR] GET /api/admin/users failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:00:18.476Z [ERROR] GET /api/patients failed - RequestError: Must declare the table variable "@Imaging".
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:00:25.439Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:01:25.555Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:01:44.032Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T19:01:44.046Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8062
+2026-12-31T19:01:44.050Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8462
+2026-12-31T19:01:44.350Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T19:01:48.774Z [ERROR] GET /api/patients failed - RequestError: Incorrect syntax near the keyword 'AND'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:01:49.430Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T19:02:25.562Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:03:19.224Z [ERROR] GET /api/patients failed - RequestError: Incorrect syntax near the keyword 'AND'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:03:27.233Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T19:03:27.247Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8072
+2026-12-31T19:03:27.251Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8472
+2026-12-31T19:03:27.657Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T19:03:32.746Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T19:04:05.607Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:04:56.913Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T19:04:56.931Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8092
+2026-12-31T19:04:56.935Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8492
+2026-12-31T19:04:57.395Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T19:05:02.602Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T19:05:05.440Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:06:05.428Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:06:22.530Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-RgTtaE\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:06:22.589Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-y0PwUF\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:07:05.455Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:08:05.535Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:09:05.562Z [ERROR] GET /api/system/status failed - RequestError: Invalid object name 'dbo.UserHospitals'.
+    at handleError (C:\DivPACS\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\DivPACS\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\DivPACS\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\DivPACS\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3)
+    at Readable.push (node:internal/streams/readable:407:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-12-31T19:09:12.523Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T19:09:12.536Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8042
+2026-12-31T19:09:12.539Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8043
+2026-12-31T19:09:12.907Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T19:12:39.736Z [INFO] Starting DivPACSExpress v0.1.0 (Node v24.24.0)
+2026-12-31T19:12:39.750Z [INFO] DivPACSExpress HTTP listening on 0.0.0.0:8094
+2026-12-31T19:12:39.753Z [INFO] DivPACSExpress HTTPS listening on 0.0.0.0:8494
+2026-12-31T19:12:40.053Z [INFO] Connected to SQL Server localhost:1433/DivPACSDB
+2026-12-31T19:12:44.391Z [WARN] Update check against GitHub failed: GitHub answered HTTP 404
+2026-12-31T19:13:36.292Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-VP46rG\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:13:36.330Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-K27IbT\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:14:10.374Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-uFNJq4\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2026-12-31T19:14:10.448Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-E9SxJk\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
