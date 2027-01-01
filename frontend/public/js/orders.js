@@ -237,6 +237,7 @@
   }
 
   let rowMenu = null;
+  let clickTimer = null;
 
   function closeRowMenu({ restoreFocus = false } = {}) {
     if (!rowMenu) return;
@@ -261,6 +262,7 @@
     closeRowMenu();
     const items = [
       { label: 'Open order', run: () => openOrder(o.id) },
+      ...(helpers.hasPrivilege('IMAGES_VIEW') ? [{ label: 'View images', run: () => window.DivPACSImages.openForOrder(o.id) }] : []),
       ...(o.permissions && o.permissions.viewAudit ? [{ label: 'Order Audit Logs', run: () => openAudit(o.id) }] : []),
     ];
     const buttons = items.map((item) =>
@@ -320,7 +322,16 @@
       kit.el(
         'tr',
         {
-          onclick: () => openOrder(o.id),
+          // A single click waits briefly so a double click can open the images instead of the order.
+          onclick: () => {
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => openOrder(o.id), 250);
+          },
+          ondblclick: () => {
+            clearTimeout(clickTimer);
+            if (helpers.hasPrivilege('IMAGES_VIEW')) window.DivPACSImages.openForOrder(o.id);
+            else openOrder(o.id);
+          },
           oncontextmenu: (e) => openRowMenu(e, o),
           onkeydown: (e) => {
             if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) openRowMenu(e, o);

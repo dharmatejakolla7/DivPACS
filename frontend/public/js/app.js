@@ -6,7 +6,6 @@
   const MODULES = [
     { name: 'Patients', desc: 'Registration & records', route: '#/patients', requires: 'PATIENTS_ACCESS', icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h6M20 8v6"/>' },
     { name: 'Orders', desc: 'Imaging & procedure orders', route: '#/orders', requires: 'ORDERS_ACCESS', icon: '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8 11h8M8 15h5"/>' },
-    { name: 'Images', desc: 'Studies & DICOM viewer', route: '#/images', requires: 'IMAGES_VIEW', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>' },
   ];
 
   let currentUser = null;
@@ -572,7 +571,6 @@
     imagingFacility: { el: 'view-imaging-facility', title: 'Imaging Facility', crumb: 'Imaging Facilities', requires: IMAGING_FACILITY_OPENERS, nav: 'imagingFacilities' },
     patients: { el: 'view-patients', title: 'Patients', crumb: 'Clinical', requires: ['PATIENTS_ACCESS'] },
     orders: { el: 'view-orders', title: 'Orders', crumb: 'Clinical', requires: ['ORDERS_ACCESS'] },
-    images: { el: 'view-images', title: 'Images', crumb: 'Clinical', requires: ['IMAGES_VIEW'] },
     settings: { el: 'view-settings', title: 'Settings', crumb: 'Administration', requires: ['SETTINGS_ACCESS'] },
   };
 
@@ -644,7 +642,6 @@
     else if (name === 'imagingFacility') dir.showImagingFacility(id, params.get('tab'), params.get('role'));
     else if (name === 'patients') window.DivPACSPatients.show();
     else if (name === 'orders') window.DivPACSOrders.show();
-    else if (name === 'images') window.DivPACSImages.show();
     else if (name === 'settings') window.DivPACSSettings.show();
   }
 

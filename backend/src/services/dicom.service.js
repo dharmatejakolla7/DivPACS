@@ -254,6 +254,8 @@ async function list(actor, query) {
   if (imagingFacilities) where.push(`s.ImagingFacilityId IN (${inList(imagingFacilities)})`);
   const imagingFacilityId = Number(query.imagingFacilityId);
   if (Number.isInteger(imagingFacilityId) && imagingFacilityId > 0) where.push(`s.ImagingFacilityId = ${imagingFacilityId}`);
+  const orderId = Number(query.orderId);
+  if (Number.isInteger(orderId) && orderId > 0) where.push(`s.InternalOrderId = ${orderId}`);
   const q = String(query.q || '').trim().slice(0, 100);
   if (q) {
     req.input('Q', sql.NVarChar(102), `%${q.replace(/[%_[]/g, '[$&]')}%`);

@@ -1,108 +1,16 @@
-/* DivPACS - Images screen: the DICOM study worklist, upload, order linking and the image viewer. */
+/* DivPACS - DICOM image viewer, opened from an order on the Orders screen. */
 (() => {
   'use strict';
 
   let helpers = null;
   let kit = null;
-  const $ = (id) => document.getElementById(id);
   const mk = (...a) => kit.el(...a);
 
   const IMPLICIT_LE = '1.2.840.10008.1.2';
   const EXPLICIT_LE = '1.2.840.10008.1.2.1';
   const JPEG_BASELINE = '1.2.840.10008.1.2.4.50';
 
-  let imagingFacilities = [];
-  let timer = null;
-
-  const size = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
-  const fmtDate = (v) => (v ? helpers.formatDateTime(v) : '');
   const dob = (v) => (v ? String(v).slice(0, 10) : '');
-
-  /* ---------- Worklist ---------- */
-
-  async function load() {
-    const params = new URLSearchParams();
-    const q = $('image-search').value.trim();
-    if (q) params.set('q', q);
-    if ($('image-imaging-facility-filter').value) params.set('imagingFacilityId', $('image-imaging-facility-filter').value);
-    if ($('image-modality').value) params.set('modality', $('image-modality').value);
-    if ($('image-match').value) params.set('matchStatus', $('image-match').value);
-    const data = await kit.getJson(`/api/images?${params}`);
-    render(data);
-  }
-
-  function render(data) {
-    const body = $('images-body');
-    $('images-summary').textContent = `${data.total} stud${data.total === 1 ? 'y' : 'ies'} at the imaging facilities you can view.`;
-    if (!data.studies.length) {
-      body.replaceChildren(mk('p', { class: 'view-sub', text: 'No studies yet. Use "Upload images" to send DICOM files.' }));
-      return;
-    }
-    const canEdit = helpers.hasPrivilege('IMAGES_EDIT');
-    const canDelete = helpers.hasPrivilege('IMAGES_DELETE');
-    const rows = data.studies.map((s) => {
-      const actions = [mk('button', { type: 'button', class: 'btn btn-primary', text: 'Open', onclick: () => openViewer(s.id) })];
-      if (canEdit && s.matchStatus === 'UNMATCHED') actions.push(mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Link to order', onclick: () => linkDialog(s) }));
-      if (canDelete) actions.push(mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Delete', onclick: () => remove(s) }));
-      return mk(
-        'tr',
-        null,
-        mk('td', null, mk('strong', { text: `${s.lastName || s.dicomPatientName || 'Unknown'}${s.firstName ? `, ${s.firstName}` : ''}` }), mk('div', { class: 'field-hint', text: s.patientId ? `${s.patientId} · ${dob(s.dateOfBirth)}` : `DICOM ID ${s.dicomPatientId || '-'}` })),
-        mk('td', { text: s.accessionNumber || '-' }),
-        mk('td', { text: (s.modalities || '').replace(/\\/g, ', ') }),
-        mk('td', { text: s.studyDescription || '-' }),
-        mk('td', { text: s.studyDateTime ? fmtDate(s.studyDateTime) : '-' }),
-        mk('td', { text: `${s.numberOfSeries} / ${s.numberOfInstances}` }),
-        mk('td', { text: size(s.totalBytes) }),
-        mk('td', null, mk('span', { class: `pill${s.matchStatus === 'MATCHED' ? '' : ' full'}`, text: s.matchStatus === 'MATCHED' ? 'Matched' : 'Unmatched' })),
-        mk('td', { class: 'row-actions' }, actions)
-      );
-    });
-    const head = ['Patient', 'Accession', 'Modality', 'Description', 'Study date', 'Series / images', 'Size', 'Order', ''];
-    body.replaceChildren(
-      mk('div', { class: 'table-wrap' }, mk('table', { class: 'user-table catalog-table' }, mk('thead', null, mk('tr', null, head.map((t) => mk('th', { text: t })))), mk('tbody', null, rows)))
-    );
-  }
-
-  async function remove(s) {
-    const ok = await kit.confirmDialog({ title: 'Delete this study?', message: `${s.studyDescription || 'This study'} and all ${s.numberOfInstances} of its images will be removed from DivPACS.`, confirmLabel: 'Delete study' });
-    if (!ok) return;
-    const res = await helpers.api(`/api/images/${s.id}`, { method: 'DELETE' });
-    if (!res.ok) return helpers.toast('The study could not be deleted.');
-    helpers.toast('Study deleted.');
-    load();
-  }
-
-  async function linkDialog(s) {
-    const text = window.prompt(`Enter the order id to link "${s.studyDescription || 'this study'}" to:`);
-    if (!text) return;
-    const res = await helpers.api(`/api/images/${s.id}/order`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: Number(text) }) });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      return helpers.toast(err.error?.message || 'The study could not be linked.');
-    }
-    helpers.toast('Study linked to the order.');
-    load();
-  }
-
-  /* ---------- Upload ---------- */
-
-  async function upload(files) {
-    const imagingFacilityId = $('image-upload-imaging-facility').value || $('image-imaging-facility-filter').value;
-    if (!imagingFacilityId) return helpers.toast('Choose an imaging facility to upload to.');
-    let stored = 0;
-    let dup = 0;
-    const failed = [];
-    for (let i = 0; i < files.length; i += 1) {
-      $('images-summary').textContent = `Uploading ${i + 1} of ${files.length}…`;
-      const res = await helpers.api(`/api/images/upload?imagingFacilityId=${encodeURIComponent(imagingFacilityId)}`, { method: 'POST', headers: { 'Content-Type': 'application/dicom' }, body: files[i] });
-      const out = await res.json().catch(() => ({}));
-      if (res.ok) out.status === 'duplicate' ? (dup += 1) : (stored += 1);
-      else failed.push(`${files[i].name}: ${out.error?.message || res.status}`);
-    }
-    helpers.toast(`${stored} stored${dup ? `, ${dup} already there` : ''}${failed.length ? `, ${failed.length} failed (${failed[0]})` : ''}.`);
-    load();
-  }
 
   /* ---------- Viewer ---------- */
 
@@ -324,42 +232,24 @@
     });
   }
 
-  /* ---------- Screen ---------- */
+  /* ---------- Order entry point ---------- */
 
-  async function show() {
+  /** Opens the newest study linked to the order, or says there are none. */
+  async function openForOrder(orderId) {
     try {
-      if (!imagingFacilities.length) {
-        imagingFacilities = (await kit.getJson('/api/images/imaging-facilities')).imagingFacilities;
-        const opts = (all) => [...(all ? [mk('option', { value: '', text: 'All imaging facilities' })] : []), ...imagingFacilities.map((h) => mk('option', { value: String(h.id ?? h.imagingFacilityId), text: h.name ?? h.imagingFacilityName }))];
-        $('image-imaging-facility-filter').replaceChildren(...opts(true));
-        $('image-upload-imaging-facility').replaceChildren(...opts(false));
-      }
-      $('upload-images').hidden = !helpers.hasPrivilege('IMAGES_UPLOAD');
-      await load();
-      clearInterval(timer);
-      timer = setInterval(() => {
-        if ($('view-images').hidden) clearInterval(timer);
-        else load().catch(() => undefined);
-      }, 30000);
+      const { studies } = await kit.getJson(`/api/images?orderId=${encodeURIComponent(orderId)}&limit=1`);
+      if (!studies.length) return helpers.toast('No images have been received for this order yet.');
+      return openViewer(studies[0].id);
     } catch (err) {
-      if (err.message === 'unauthenticated') return;
-      $('images-body').replaceChildren(mk('div', { class: 'form-alert', role: 'alert', text: err.message }));
+      if (err.message !== 'unauthenticated') helpers.toast(err.message);
+      return undefined;
     }
   }
 
   function init(deps) {
     helpers = deps;
     kit = window.DivPACSForms.kit;
-    let debounce = null;
-    $('image-search').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => load().catch(() => undefined), 300); });
-    for (const id of ['image-imaging-facility-filter', 'image-modality', 'image-match']) $(id).addEventListener('change', () => load().catch(() => undefined));
-    $('upload-images').addEventListener('click', () => $('image-files').click());
-    $('image-files').addEventListener('change', async (e) => {
-      const files = [...e.target.files];
-      e.target.value = '';
-      if (files.length) await upload(files);
-    });
   }
 
-  window.DivPACSImages = { init, show, openViewer };
+  window.DivPACSImages = { init, openForOrder, openViewer };
 })();
