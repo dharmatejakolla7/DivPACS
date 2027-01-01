@@ -115,14 +115,15 @@
     const s = ctx.study || {};
     const row = (k, v) => mk('div', { class: 'rp-meta' }, mk('span', { text: k }), mk('strong', { text: v || '-' }));
     const when = r.dateTime ? new Date(r.dateTime).toLocaleString() : '';
-    const body = r.format === 'PDF' ? 'This report is a PDF document. Open it from the order.' : r.text || '';
-    const page = mk('div', { class: 'rp-page' }, mk('h2', { text: 'Radiology Report' }), mk('div', { class: 'rp-grid' }, row('Patient', ctx.name), row('Patient ID', s.patientId), row('Sex / DOB', `${s.sex || ''} ${dob(s.dateOfBirth)}`.trim()), row('Accession', s.accessionNumber), row('Exam', s.studyDescription), row('Status', r.statusName || r.status), row('Reported by', r.physician), row('Date', when)), mk('pre', { class: 'rp-text', text: body }));
+    const pdfUrl = ctx.orderId ? `/api/orders/${encodeURIComponent(ctx.orderId)}/results/${encodeURIComponent(r.id)}/pdf` : '';
+    const statusName = r.statusName || r.status;
+    const page = mk('div', { class: 'rp-page' }, mk('h2', { text: 'Radiology Report' }), mk('div', { class: 'rp-grid' }, row('Patient', ctx.name), row('Patient ID', s.patientId), row('Sex / DOB', `${s.sex || ''} ${dob(s.dateOfBirth)}`.trim()), row('Accession', s.accessionNumber), row('Exam', s.studyDescription), row('Status', r.statusName || r.status), row('Reported by', r.physician), row('Date', when)), r.format === 'PDF' && pdfUrl ? mk('iframe', { class: 'rp-pdf', src: pdfUrl, title: 'Report PDF' }) : mk('pre', { class: 'rp-text', text: r.text || '' }));
     const closeModal = () => {
       document.removeEventListener('keydown', onEsc, true);
       modal.remove();
     };
     const onEsc = (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || [...document.querySelectorAll('.vw-modal')].pop() !== modal) return;
       e.stopImmediatePropagation();
       closeModal();
     };
@@ -138,7 +139,7 @@
       frame.contentWindow.print();
       setTimeout(() => frame.remove(), 1000);
     };
-    const modal = mk('div', { class: 'vw-modal', role: 'dialog', 'aria-label': 'Report', onclick: (e) => { if (e.target === modal) closeModal(); } }, mk('div', { class: 'vw-modal-box' }, page, mk('div', { class: 'vw-modal-bar' }, mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Print', onclick: print }), mk('button', { type: 'button', class: 'btn btn-primary', text: 'Close', onclick: closeModal }))));
+    const modal = mk('div', { class: 'vw-modal', role: 'dialog', 'aria-label': 'Report', onclick: (e) => { if (e.target === modal) closeModal(); } }, mk('div', { class: 'vw-modal-box' }, mk('div', { class: `vw-modal-head rp-${String(r.status || '').toLowerCase()}` }, mk('strong', { text: `${statusName} report` }), mk('span', { text: when })), page, mk('div', { class: 'vw-modal-bar' }, r.format === 'PDF' && pdfUrl ? mk('a', { class: 'btn btn-ghost', href: `${pdfUrl}?download=1`, text: 'Download PDF' }) : mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Print', onclick: print }), mk('button', { type: 'button', class: 'btn btn-primary', text: 'Close', onclick: closeModal }))));
     document.addEventListener('keydown', onEsc, true);
     document.body.append(modal);
   }
@@ -159,7 +160,7 @@
     const renderList = (results) => {
       list.replaceChildren(
         ...results.map((r) =>
-          mk('button', { type: 'button', class: 'vw-rp-item', title: 'Open report', onclick: () => showReport(r, ctx) }, mk('strong', { text: r.statusName || r.status }), mk('span', { text: ` - ${r.physician || r.sendingApplication || ''}` }), mk('div', { class: 'field-hint', text: r.dateTime ? new Date(r.dateTime).toLocaleString() : '' }))
+          mk('button', { type: 'button', class: 'vw-rp-item', title: 'Open report', onclick: () => showReport(r, ctx) }, mk('strong', { text: `${r.statusName || r.status} report` }), mk('span', { text: ` - ${r.physician || r.sendingApplication || ''}` }), mk('div', { class: 'field-hint', text: r.dateTime ? new Date(r.dateTime).toLocaleString() : '' }))
         )
       );
     };
@@ -421,6 +422,47 @@
     });
   }
 
+  const ctxFromOrder = (order, series = []) => {
+    const modalities = [...new Set(series.map((s) => s.modality).filter(Boolean))].join('\\') || order.modality || '';
+    return {
+      orderId: order.id,
+      permissions: order.permissions,
+      description: order.orderDescription || order.procedureDescription || '',
+      name: order.patientName || 'Unknown',
+      study: { patientId: order.patientId, sex: order.patientSex, dateOfBirth: order.patientDateOfBirth, studyDescription: order.orderDescription || order.procedureDescription, modalities, accessionNumber: order.accessionNumber },
+      series,
+    };
+  };
+
+  /** The order's reports in a centred list; each opens on a clean page. Used by the Result column of the Orders screen. */
+  async function openReports(orderId) {
+    let order;
+    let results;
+    try {
+      ({ order } = await kit.getJson(`/api/orders/${encodeURIComponent(orderId)}`));
+      ({ results } = await kit.getJson(`/api/orders/${encodeURIComponent(orderId)}/results`));
+    } catch (err) {
+      if (err.message !== 'unauthenticated') helpers.toast(err.message);
+      return;
+    }
+    const ctx = ctxFromOrder(order);
+    const closeList = () => {
+      document.removeEventListener('keydown', onEsc, true);
+      modal.remove();
+    };
+    const onEsc = (e) => {
+      if (e.key !== 'Escape' || [...document.querySelectorAll('.vw-modal')].pop() !== modal) return;
+      e.stopImmediatePropagation();
+      closeList();
+    };
+    const items = results.length
+      ? results.map((r) => mk('button', { type: 'button', class: `vw-rp-item rp-list-item rp-${String(r.status || '').toLowerCase()}`, onclick: () => showReport(r, ctx) }, mk('strong', { text: `${r.statusName || r.status} report` }), mk('span', { text: ` - ${r.physician || r.sendingApplication || ''}` }), mk('div', { class: 'field-hint', text: `${r.format === 'PDF' ? 'PDF' : 'Text'} - ${r.dateTime ? new Date(r.dateTime).toLocaleString() : ''}` })))
+      : [mk('div', { class: 'field-hint', text: 'No report has been received for this order yet.' })];
+    const modal = mk('div', { class: 'vw-modal', role: 'dialog', 'aria-label': 'Reports', onclick: (e) => { if (e.target === modal) closeList(); } }, mk('div', { class: 'vw-modal-box rp-list-box' }, mk('div', { class: 'vw-modal-head' }, mk('strong', { text: `Reports - ${order.accessionNumber}` }), mk('span', { text: [ctx.name, order.orderDescription].filter(Boolean).join(' - ') })), mk('div', { class: 'rp-list' }, items), mk('div', { class: 'vw-modal-bar' }, mk('button', { type: 'button', class: 'btn btn-primary', text: 'Close', onclick: closeList }))));
+    document.addEventListener('keydown', onEsc, true);
+    document.body.append(modal);
+  }
+
   /** Opens the viewer on one study (its own patient banner, no report panel). */
   async function openViewer(id) {
     let data;
@@ -447,15 +489,7 @@
         const loaded = await Promise.all(studies.map((s) => kit.getJson(`/api/images/${s.id}`)));
         series = loaded.flatMap((d) => d.series);
       }
-      const modalities = [...new Set(series.map((s) => s.modality).filter(Boolean))].join('\\') || order.modality || '';
-      return launch({
-        orderId: order.id,
-        permissions: order.permissions,
-        description: order.orderDescription || order.procedureDescription || '',
-        name: order.patientName || 'Unknown',
-        study: { patientId: order.patientId, sex: order.patientSex, dateOfBirth: order.patientDateOfBirth, studyDescription: order.orderDescription || order.procedureDescription, modalities, accessionNumber: order.accessionNumber },
-        series,
-      });
+      return launch(ctxFromOrder(order, series));
     } catch (err) {
       if (err.message !== 'unauthenticated') helpers.toast(err.message);
       return undefined;
@@ -467,5 +501,5 @@
     kit = window.DivPACSForms.kit;
   }
 
-  window.DivPACSImages = { init, openForOrder, openViewer };
+  window.DivPACSImages = { init, openForOrder, openViewer, openReports };
 })();
