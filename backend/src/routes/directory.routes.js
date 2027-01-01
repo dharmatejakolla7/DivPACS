@@ -4,6 +4,7 @@ const express = require('express');
 const directory = require('../repositories/directory.repository');
 const admin = require('../services/admin.service');
 const facilityService = require('../services/facility.service');
+const dicomNodeService = require('../services/dicom-node.service');
 const facilityRepo = require('../repositories/facility.repository');
 const privilegeService = require('../services/privilege.service');
 const catalogService = require('../services/catalog.service');
@@ -196,6 +197,45 @@ router.put(
     const facility = await facilityService.getFacility(id);
     if (!access.can(req.user.access, P.LOCATIONS_ADD, facility.imagingFacilityId)) return notFound(res, 'Location not found.');
     res.json(await facilityService.updateFacility(id, req.body, req.user));
+  })
+);
+
+/* ---------- DICOM stations of a location ---------- */
+
+// A location, or a station, belonging to an imaging facility the user cannot manage answers "not found".
+const stationRoute = (fn) =>
+  withId('DICOM station', async (id, req, res) => {
+    const node = await dicomNodeService.getNode(id);
+    const location = await facilityService.getFacility(node.locationId);
+    if (!access.can(req.user.access, P.LOCATIONS_ADD, location.imagingFacilityId)) return notFound(res, 'DICOM station not found.');
+    await fn(node, req, res);
+  });
+
+const locationStationRoute = (fn) =>
+  withId('location', async (id, req, res) => {
+    const location = await facilityService.getFacility(id);
+    if (!access.can(req.user.access, P.LOCATIONS_ADD, location.imagingFacilityId)) return notFound(res, 'Location not found.');
+    await fn(id, req, res);
+  });
+
+router.post(
+  '/locations/:id/dicom-nodes/test',
+  canManageLocations,
+  locationStationRoute(async (id, req, res) => res.json(await dicomNodeService.test(id, req.body)))
+);
+router.get('/locations/:id/dicom-nodes', canManageLocations, locationStationRoute(async (id, req, res) => res.json({ nodes: await dicomNodeService.list(id) })));
+router.post(
+  '/locations/:id/dicom-nodes',
+  canManageLocations,
+  locationStationRoute(async (id, req, res) => res.status(201).json({ node: await dicomNodeService.create(id, req.body, req.user) }))
+);
+router.put('/dicom-nodes/:id', canManageLocations, stationRoute(async (node, req, res) => res.json({ node: await dicomNodeService.update(node.id, req.body, req.user) })));
+router.delete(
+  '/dicom-nodes/:id',
+  canManageLocations,
+  stationRoute(async (node, req, res) => {
+    await dicomNodeService.remove(node.id);
+    res.status(204).end();
   })
 );
 

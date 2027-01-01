@@ -3467,3 +3467,60 @@ input.mono {
 .vw-tl { top: 0; left: 0; }
 .vw-br { bottom: 0; right: 0; text-align: right; }
 .vw-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ff8b8b; pointer-events: none; }
+
+/* Station List window (Imaging Facilities > Locations > DICOM stations) */
+.dn-modal { max-width: 940px; }
+.dn-body { display: grid; gap: 12px; text-align: left; }
+.dn-tabs { display: flex; border-bottom: 1px solid var(--line, #d7dce5); }
+.dn-tab { padding: 6px 14px; border: 0; border-bottom: 3px solid var(--brand-600); background: transparent; font-weight: 600; color: inherit; }
+.dn-form { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+.dn-col { display: grid; gap: 10px; align-content: start; }
+.cl-modal { max-width: 1180px; }
+.cl-tabs { margin-bottom: 8px; }
+.cl-tab { border-bottom-color: transparent; font-weight: 500; cursor: pointer; }
+.cl-tab[aria-selected='true'] { border-bottom-color: var(--brand-600); font-weight: 600; }
+.cl-tools { display: flex; gap: 8px; margin: 8px 0; }
+.cl-search { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--line, #d7dce5); border-radius: 8px; background: var(--surface); color: inherit; }
+.cl-table { max-height: 52vh; overflow: auto; border: 1px solid var(--line, #d7dce5); border-radius: 8px; }
+.cl-table td, .cl-table th { white-space: nowrap; }
+.cl-table td:last-child { white-space: normal; min-width: 220px; }
+.cl-empty { padding: 18px; margin: 0; }
+.cl-failed td { color: var(--danger); }
+.cl-page { margin-left: 10px; font-size: 0.85rem; }
+.dn-disabled { opacity: 0.55; }
+.dn-box { margin: 0; padding: 8px 12px 10px; border: 1px solid var(--line, #d7dce5); border-radius: 8px; }
+.dn-box legend { padding: 0 6px; font-weight: 600; font-size: 0.85rem; }
+.dn-services { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.dn-check { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.dn-test { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dn-test-result { font-size: 0.85rem; min-height: 1.2em; }
+.dn-ok { color: var(--success, #157347); }
+.dn-bad { color: var(--danger); }
+.dn-grid { max-height: 200px; overflow: auto; border: 1px solid var(--line, #d7dce5); border-radius: 8px; }
+.dn-grid tr.dn-selected { background: var(--brand-50); outline: 2px solid var(--brand-600); outline-offset: -2px; }
+.dn-grid tr.dn-off td:not(:last-child) { opacity: 0.55; }
+.dn-buttons { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dn-buttons > div { display: flex; gap: 8px; }
+@media (max-width: 720px) { .dn-form { grid-template-columns: 1fr; } }
+.vw-report { width: 340px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-left: 1px solid #243040; overflow-y: auto; }
+.vw-rp-head { font-weight: 600; }
+.vw-rp-text { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #243040; border-radius: 6px; background: #121922; color: #e6edf3; font: inherit; }
+.vw-rp-text { resize: vertical; min-height: 160px; }
+.vw-rp-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.vw-rp-bar .btn-ghost { color: #e6edf3; }
+.vw-rp-bar .btn.active { background: #7f1d1d; }
+.vw-rp-item { display: block; width: 100%; text-align: left; border: 1px solid #243040; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; background: #121922; color: inherit; cursor: pointer; }
+.vw-rp-item:hover { border-color: #3b82f6; }
+@media (max-width: 900px) { .vw-layout { flex-direction: column; } .vw-report { width: auto; border-left: 0; border-top: 1px solid #243040; max-height: 45%; } }
+.vw-rp-tpl { flex: 1; min-width: 0; padding: 6px; border: 1px solid #243040; border-radius: 6px; background: #121922; color: #e6edf3; }
+.vw-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.65); padding: 16px; }
+.vw-modal-box { display: flex; flex-direction: column; width: min(760px, 100%); max-height: 90vh; background: #fff; color: #111; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+.rp-page { padding: 28px 32px; overflow-y: auto; font: 14px/1.6 Georgia, 'Times New Roman', serif; }
+.rp-page h2 { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid #111; font-size: 20px; }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-bottom: 18px; }
+.rp-meta span { color: #555; margin-right: 6px; }
+.rp-text { white-space: pre-wrap; margin: 0; font: inherit; }
+.vw-modal-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid #ddd; }
+.vw-modal-bar .btn-ghost { color: #111; }
+.rp-print-frame { position: fixed; width: 0; height: 0; border: 0; }
+@media (max-width: 600px) { .rp-grid { grid-template-columns: 1fr; } }

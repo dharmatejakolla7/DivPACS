@@ -541,7 +541,10 @@
               ? f.modalities.map((c) => el('span', { class: 'modality-chip', title: names.get(c) || c, text: c }))
               : el('span', { class: 'muted', text: 'No modalities listed' })
           ),
-          actions: [el('button', { type: 'button', class: 'btn btn-ghost role-card-link wide', text: 'Edit location', onclick: () => openFacility(f.id) })],
+          actions: [
+            el('button', { type: 'button', class: 'btn btn-ghost role-card-link wide', text: 'Edit location', onclick: () => openFacility(f.id) }),
+            el('button', { type: 'button', class: 'btn btn-ghost role-card-link wide', text: 'DICOM stations', onclick: (e) => window.DivPACSDicomNodes.open(f, e.currentTarget) }),
+          ],
         })
       )
     );

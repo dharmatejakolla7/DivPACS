@@ -24,6 +24,15 @@ async function getPastValues(key) {
   return result.recordset.map((r) => r.Value);
 }
 
+/** An active imaging facility by id or exact name, or null. */
+async function findImagingFacility(text) {
+  const pool = await getPool();
+  const r = await pool.request().input('Text', sql.NVarChar(200), text).query(`
+    SELECT ImagingFacilityId FROM dbo.ImagingFacilities
+    WHERE IsActive = 1 AND (CAST(ImagingFacilityId AS NVARCHAR(20)) = @Text OR ImagingFacilityName = @Text);`);
+  return r.recordset.length === 1 ? { id: r.recordset[0].ImagingFacilityId } : null;
+}
+
 /** Stores the value (NULL = default) and records the change, in one transaction. */
 async function set(key, value, actorId) {
   const pool = await getPool();
@@ -44,4 +53,4 @@ async function set(key, value, actorId) {
       COMMIT;`);
 }
 
-module.exports = { getAll, getPastValues, set };
+module.exports = { findImagingFacility, getAll, getPastValues, set };

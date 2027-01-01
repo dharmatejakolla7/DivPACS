@@ -262,7 +262,7 @@
     closeRowMenu();
     const items = [
       { label: 'Open order', run: () => openOrder(o.id) },
-      ...(helpers.hasPrivilege('IMAGES_VIEW') ? [{ label: 'View images', run: () => window.DivPACSImages.openForOrder(o.id) }] : []),
+      ...(helpers.hasPrivilege('IMAGES_VIEW') || helpers.hasPrivilege('ORDER_RESULTS_ADD') || helpers.hasPrivilege('ORDER_RESULTS_VIEW') ? [{ label: 'View images', run: () => window.DivPACSImages.openForOrder(o.id) }] : []),
       ...(o.permissions && o.permissions.viewAudit ? [{ label: 'Order Audit Logs', run: () => openAudit(o.id) }] : []),
     ];
     const buttons = items.map((item) =>
@@ -329,7 +329,7 @@
           },
           ondblclick: () => {
             clearTimeout(clickTimer);
-            if (helpers.hasPrivilege('IMAGES_VIEW')) window.DivPACSImages.openForOrder(o.id);
+            if (helpers.hasPrivilege('IMAGES_VIEW') || helpers.hasPrivilege('ORDER_RESULTS_ADD') || helpers.hasPrivilege('ORDER_RESULTS_VIEW')) window.DivPACSImages.openForOrder(o.id);
             else openOrder(o.id);
           },
           oncontextmenu: (e) => openRowMenu(e, o),

@@ -9,6 +9,7 @@ const access = require('./access');
 const { P } = require('./privilege.service');
 const { HttpError } = require('../utils/http-errors');
 const logger = require('../utils/logger');
+const patientRepo = require('../repositories/patient.repository');
 
 const UID = /^[0-9.]{1,64}$/;
 const notFound = () => new HttpError(404, 'NOT_FOUND', 'Study not found.');
@@ -46,6 +47,8 @@ function readMetadata(buffer) {
     accession: str(ds, 'x00080050'),
     patientName: str(ds, 'x00100010'),
     patientId: str(ds, 'x00100020'),
+    patientBirthDate: str(ds, 'x00100030'),
+    patientSex: str(ds, 'x00100040'),
     studyDateTime: dicomDateTime(str(ds, 'x00080020'), str(ds, 'x00080030')),
     studyDescription: str(ds, 'x00081030'),
     referring: str(ds, 'x00080090'),
@@ -62,6 +65,30 @@ function readMetadata(buffer) {
     if (!meta[key] || !UID.test(meta[key])) throw new HttpError(400, 'NOT_DICOM', 'The file has no valid study, series or instance UID.');
   }
   return meta;
+}
+
+const SEX = { M: 'Male', F: 'Female', O: 'Other' };
+const pnPart = (v, n) => (v ? String(v).slice(0, n) : null);
+
+/** Patient fields for a patient that is not registered yet, read from the file's DICOM Patient module. */
+function patientFromMetadata(m) {
+  const [family = '', given = '', middle = '', prefix = '', suffix = ''] = String(m.patientName || '').split('=')[0].split('^').map((p) => p.trim());
+  const values = {
+    lastName: pnPart(family, 100) || 'UNKNOWN',
+    firstName: pnPart(given, 100) || 'UNKNOWN',
+    middleName: pnPart(middle, 100),
+    prefix: pnPart(prefix, 20),
+    suffix: pnPart(suffix, 20),
+    sex: SEX[String(m.patientSex || '').toUpperCase()] || 'Unknown',
+  };
+  const b = m.patientBirthDate;
+  if (/^\d{8}$/.test(b || '')) {
+    const iso = `${b.slice(0, 4)}-${b.slice(4, 6)}-${b.slice(6, 8)}`;
+    const d = new Date(`${iso}T00:00:00Z`);
+    // The Patients table only accepts birth dates from 1900 up to today.
+    if (!Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) && iso >= '1900-01-01' && d.getTime() <= Date.now()) values.dateOfBirth = iso;
+  }
+  return values;
 }
 
 // One file at a time: two instances of a new study must not both try to create it.
@@ -90,7 +117,63 @@ function ingest(actor, imagingFacilityId, buffer) {
   return serial(() => ingestOne(actor, imagingFacilityId, buffer, meta));
 }
 
-async function ingestOne(actor, imagingFacilityId, buffer, m) {
+/** Stores a file received over the DICOM network (no signed-in user); `actorId` is recorded as the creator. */
+async function receive(imagingFacilityId, buffer, actorId, meta = readMetadata(buffer)) {
+  return serial(() => ingestOne({ id: actorId }, imagingFacilityId, buffer, meta, true));
+}
+
+/** Referring physician (0008,0090) as a Person Name: family^given^middle. */
+function physicianFromName(pn) {
+  const [last = '', first = '', middle = ''] = String(pn || '').split('=')[0].split('^').map((p) => p.trim());
+  return last || first ? { last: last.slice(0, 100) || null, first: first.slice(0, 100) || null, middle: middle.slice(0, 100) || null } : null;
+}
+
+/**
+ * Creates the order for a study received with no matching order, from the file's DICOM tags only: Accession Number,
+ * Study Description, Study Date/Time and Referring Physician. Status and priority are required by the table and are not in
+ * the file, so the facility's own "Completed" / "Routine" entries are used. Returns { InternalOrderId, InternalPatientId, AccessionNumber }.
+ */
+async function createOrderFromStudy(request, imagingFacilityId, patientId, m, actorId) {
+  const doctor = physicianFromName(m.referring);
+  const r = await request
+    .input('H', sql.Int, imagingFacilityId)
+    .input('Pt', sql.BigInt, patientId)
+    .input('Acc', sql.NVarChar(16), m.accession ? m.accession.slice(0, 16) : null)
+    .input('Desc', sql.NVarChar(300), m.studyDescription ? m.studyDescription.slice(0, 300) : null)
+    .input('Dt', sql.VarChar(19), m.studyDateTime)
+    .input('DrLast', sql.NVarChar(100), doctor?.last ?? null)
+    .input('DrFirst', sql.NVarChar(100), doctor?.first ?? null)
+    .input('DrMiddle', sql.NVarChar(100), doctor?.middle ?? null)
+    .input('Actor', sql.Int, actorId).query(`
+      DECLARE @Status INT = COALESCE(
+        (SELECT OrderStatusId FROM dbo.OrderStatuses WHERE ImagingFacilityId = @H AND StatusCode = N'COMPLETED' AND IsActive = 1),
+        (SELECT TOP 1 OrderStatusId FROM dbo.OrderStatuses WHERE ImagingFacilityId = @H AND IsActive = 1 AND IsFinal = 0 ORDER BY SortOrder DESC));
+      DECLARE @Priority INT = COALESCE(
+        (SELECT OrderPriorityId FROM dbo.OrderPriorities WHERE ImagingFacilityId = @H AND PriorityCode = N'ROUTINE' AND IsActive = 1),
+        (SELECT TOP 1 OrderPriorityId FROM dbo.OrderPriorities WHERE ImagingFacilityId = @H AND IsActive = 1 ORDER BY SortOrder));
+      IF @Status IS NULL OR @Priority IS NULL
+          THROW 51000, N'The imaging facility has no active order status or priority to create an order with.', 1;
+      DECLARE @New TABLE (InternalOrderId BIGINT, AccessionNumber NVARCHAR(16));
+      INSERT INTO dbo.Orders (ImagingFacilityId, InternalPatientId, PatientId, IssuerOfPatientId, AccessionNumber, OrderStatusId, OrderPriorityId,
+                              OrderDescription, StudyDateTime, CreatedBy, LASTUPDATEUSERID)
+      OUTPUT inserted.InternalOrderId, inserted.AccessionNumber INTO @New (InternalOrderId, AccessionNumber)
+      SELECT @H, p.InternalPatientId, p.PatientId, p.IssuerOfPatientId, COALESCE(@Acc, CONCAT(N'ACC', NEXT VALUE FOR dbo.AccessionNumberSeq)), @Status, @Priority,
+             @Desc, TRY_CONVERT(DATETIME2(0), @Dt, 126), @Actor, @Actor
+      FROM dbo.Patients p WHERE p.InternalPatientId = @Pt;
+      DECLARE @OrderId BIGINT = (SELECT InternalOrderId FROM @New);
+      IF @OrderId IS NOT NULL AND (@DrLast IS NOT NULL OR @DrFirst IS NOT NULL)
+      BEGIN
+          EXEC sp_set_session_context N'DivPACSOrderCreate', @OrderId;
+          INSERT INTO dbo.OrderProviders (InternalOrderId, PlayerType, FirstName, LastName, MiddleName, LASTUPDATEUSERID)
+          VALUES (@OrderId, 0, @DrFirst, @DrLast, @DrMiddle, @Actor);
+          EXEC sp_set_session_context N'DivPACSOrderCreate', NULL;
+      END
+      SELECT InternalOrderId, AccessionNumber FROM @New;`);
+  const o = r.recordset[0];
+  return { InternalOrderId: o.InternalOrderId, InternalPatientId: patientId, AccessionNumber: o.AccessionNumber };
+}
+
+async function ingestOne(actor, imagingFacilityId, buffer, m, registerUnknownPatient = false) {
   const pool = await getPool();
   const imagingFacility = (await pool.request().input('H', sql.Int, imagingFacilityId).query('SELECT IssuerOfPatientId FROM dbo.ImagingFacilities WHERE ImagingFacilityId = @H')).recordset[0];
   if (!imagingFacility) throw new HttpError(404, 'NOT_FOUND', 'Imaging Facility not found.');
@@ -127,6 +210,12 @@ async function ingestOne(actor, imagingFacilityId, buffer, m) {
     ).recordset[0];
     patientId = p ? p.InternalPatientId : null;
   }
+  let patientCreated = false;
+  if (!patientId && registerUnknownPatient) {
+    // A sending system is not asked to register the patient first: the patient is created from the file's own tags.
+    patientId = await patientRepo.createFromDicom(patientFromMetadata(m), m.patientId, imagingFacility.IssuerOfPatientId, imagingFacilityId, actor.id);
+    patientCreated = true;
+  }
   if (!patientId) {
     throw new HttpError(422, 'NO_PATIENT', `No patient with ID "${m.patientId || ''}" at this imaging facility. Register the patient (or order the study) first.`);
   }
@@ -140,6 +229,12 @@ async function ingestOne(actor, imagingFacilityId, buffer, m) {
   await tx.begin();
   try {
     const req = () => new sql.Request(tx);
+    let orderCreated = false;
+    if (registerUnknownPatient && !order && !existing?.InternalOrderId) {
+      // A study that arrives with no order gets one, so it shows in the Orders list and opens in the viewer.
+      order = await createOrderFromStudy(req(), imagingFacilityId, patientId, m, actor.id);
+      orderCreated = true;
+    }
     let studyId;
     if (existing) {
       studyId = Number(existing.InternalDicomStudyId);
@@ -147,7 +242,7 @@ async function ingestOne(actor, imagingFacilityId, buffer, m) {
         await req()
           .input('Id', sql.BigInt, studyId)
           .input('O', sql.BigInt, order.InternalOrderId)
-          .input('Acc', sql.NVarChar(16), m.accession ? m.accession.slice(0, 16) : null)
+          .input('Acc', sql.NVarChar(16), orderCreated ? order.AccessionNumber : m.accession ? m.accession.slice(0, 16) : null)
           .input('Actor', sql.Int, actor.id)
           .query(`UPDATE dbo.DicomStudies SET InternalOrderId = @O, MatchStatus = 'MATCHED', AccessionNumber = COALESCE(AccessionNumber, @Acc),
                   UpdatedAt = SYSDATETIMEOFFSET(), LASTUPDATEUSERID = @Actor WHERE InternalDicomStudyId = @Id`);
@@ -158,7 +253,7 @@ async function ingestOne(actor, imagingFacilityId, buffer, m) {
         .input('Pt', sql.BigInt, patientId)
         .input('O', sql.BigInt, order ? order.InternalOrderId : null)
         .input('Uid', sql.VarChar(64), m.studyUid)
-        .input('Acc', sql.NVarChar(16), m.accession ? m.accession.slice(0, 16) : null)
+        .input('Acc', sql.NVarChar(16), orderCreated ? order.AccessionNumber : m.accession ? m.accession.slice(0, 16) : null)
         .input('Dt', sql.VarChar(19), m.studyDateTime)
         .input('Desc', sql.NVarChar(300), m.studyDescription)
         .input('Ref', sql.NVarChar(200), m.referring)
@@ -218,7 +313,7 @@ async function ingestOne(actor, imagingFacilityId, buffer, m) {
                   Modalities = (SELECT STRING_AGG(Modality, '\\') FROM (SELECT DISTINCT Modality FROM dbo.DicomSeries WHERE InternalDicomStudyId = @St AND Modality IS NOT NULL) x)
               WHERE InternalDicomStudyId = @St`);
     await tx.commit();
-    return { status: 'stored', studyId, matched: Boolean(existing?.InternalOrderId || order) };
+    return { status: 'stored', studyId, matched: Boolean(existing?.InternalOrderId || order), patientCreated, orderCreated, accession: order ? order.AccessionNumber : null };
   } catch (err) {
     try {
       await tx.rollback();
@@ -372,4 +467,4 @@ async function imagingFacilitiesFor(actor, code) {
   return r.recordset;
 }
 
-module.exports = { ingest, list, get, instanceFile, linkToOrder, remove, imagingFacilitiesFor, readMetadata, dicomDateTime };
+module.exports = { ingest, receive, list, get, instanceFile, linkToOrder, remove, imagingFacilitiesFor, readMetadata, dicomDateTime, patientFromMetadata };
