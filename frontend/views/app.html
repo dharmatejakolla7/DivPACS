@@ -29,9 +29,6 @@
           <a class="nav-item" href="#/orders" data-route="orders" data-requires="ORDERS_ACCESS">
             <svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z" /><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /><path d="M8 11h8M8 15h5" /></svg>Orders
           </a>
-          <a class="nav-item" href="#/images" data-route="images" data-requires="IMAGES_VIEW">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 8" /></svg>Images
-          </a>
 
           <div class="nav-section">Administration</div>
           <div class="nav-group" id="nav-admin">
@@ -357,39 +354,6 @@
             <div id="orders-body" aria-live="polite"></div>
           </section>
 
-          <section class="view" id="view-images" aria-labelledby="images-heading" hidden>
-            <div class="view-head">
-              <div>
-                <h2 id="images-heading">Images</h2>
-                <p class="view-sub" id="images-summary">DICOM studies at the imaging facilities you can view.</p>
-              </div>
-              <div class="view-actions">
-                <select id="image-imaging-facility-filter" class="filter-select" aria-label="Imaging Facility"></select>
-                <select id="image-upload-imaging-facility" hidden></select>
-                <input type="file" id="image-files" accept=".dcm,application/dicom" multiple hidden />
-                <button type="button" class="btn btn-primary" id="upload-images" hidden>
-                  <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>Upload images
-                </button>
-              </div>
-            </div>
-            <div class="orders-toolbar">
-              <label class="search-box">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-                <span class="sr-only">Search studies</span>
-                <input id="image-search" type="search" placeholder="Patient, accession, description…" autocomplete="off" />
-              </label>
-              <select id="image-modality" class="filter-select" aria-label="Modality">
-                <option value="">All modalities</option>
-                <option>CT</option><option>MR</option><option>CR</option><option>DX</option><option>US</option><option>XA</option><option>NM</option><option>PT</option><option>MG</option>
-              </select>
-              <select id="image-match" class="filter-select" aria-label="Order match">
-                <option value="">Matched and unmatched</option>
-                <option value="MATCHED">Matched to an order</option>
-                <option value="UNMATCHED">Unmatched</option>
-              </select>
-            </div>
-            <div id="images-body" aria-live="polite"></div>
-          </section>
 
           <section class="view" id="view-patients" aria-labelledby="patients-heading" hidden>
             <div class="view-head">

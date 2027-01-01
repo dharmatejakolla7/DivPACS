@@ -307,3 +307,15 @@
 2026-12-31T19:14:10.448Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-E9SxJk\b.pdf - Error: a different file with the same name is already in the new folder
     at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
     at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2027-01-01T08:22:13.431Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-ccqmEA\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2027-01-01T08:22:13.471Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-ltP4lr\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2027-01-01T08:22:20.110Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-T9TXij\5\gone.pdf - Error: the file is missing from the old folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:200:29)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
+2027-01-01T08:22:20.148Z [ERROR] Could not move document C:\Users\DHARMA~1.KOL\AppData\Local\Temp\hs-folders-tYjLtW\b.pdf - Error: a different file with the same name is already in the new folder
+    at moveOne (C:\DivPACS\backend\src\services\document-folder.service.js:202:53)
+    at async runMove (C:\DivPACS\backend\src\services\document-folder.service.js:247:18)
