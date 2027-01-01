@@ -60,7 +60,7 @@
         'aria-label': `Open ${s.name.toLowerCase()} result for order ${o.accessionNumber}`,
         onclick: (e) => {
           e.stopPropagation();
-          openResults(o.id);
+          window.DivPACSImages.openReports(o.id);
         },
       },
       kit.el('span', { class: `status-pill tone-${s.color}`, text: s.name }),
@@ -1098,7 +1098,7 @@
         ? kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Open patient chart', onclick: () => window.DivPACSPatients.openAfterNavigate(order.internalPatientId) })
         : null,
       order.result
-        ? kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: `View result (${resultStatus(order.result.status).name})`, onclick: () => openResults(order.id) })
+        ? kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: `View result (${resultStatus(order.result.status).name})`, onclick: () => window.DivPACSImages.openReports(order.id) })
         : null,
       perms.viewDocuments || perms.addDocuments
         ? kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Documents', onclick: () => openDocuments(order.id) })
@@ -1375,91 +1375,6 @@
     });
   }
 
-  /* ---------- Results viewer ---------- */
-
-  /** Shows the order's current result, with older versions (preliminary, earlier finals) one click away. */
-  async function openResults(orderId) {
-    kit.showLoading('Result');
-    let data;
-    try {
-      data = await getJson(`/api/orders/${encodeURIComponent(orderId)}/results`);
-    } catch (err) {
-      if (err.message !== 'unauthenticated') kit.showLoadError(err.message);
-      return;
-    }
-    if ($('form-drawer').hidden) return;
-    const { order, results } = data;
-    const pdfUrl = (r) => `/api/orders/${encodeURIComponent(order.id)}/results/${encodeURIComponent(r.id)}/pdf`;
-
-    const content = kit.el('div', { class: 'result-content' });
-    const meta = kit.el('div', { class: 'result-meta' });
-    const show = (r) => {
-      const s = resultStatus(r.status);
-      // Native replaceChildren would print a null as the text "null".
-      meta.replaceChildren(
-        ...[
-          pill(s.name, s.color),
-          kit.el('span', { text: r.dateTime ? `${r.source === 'MANUAL' ? 'Uploaded' : 'Reported'} ${DT.format(new Date(r.dateTime))}` : '' }),
-          r.physician ? kit.el('span', { text: `by ${r.physician}` }) : null,
-          r.source === 'MANUAL'
-            ? kit.el('span', { class: 'muted', text: `Uploaded by hand${r.uploadedBy ? ` by ${r.uploadedBy}` : ''} (did not arrive over HL7)` })
-            : r.sendingApplication || r.sendingFacility
-              ? kit.el('span', { class: 'muted', text: `From ${[r.sendingApplication, r.sendingFacility].filter(Boolean).join(' / ')}` })
-              : null,
-          r.format === 'PDF' ? kit.el('a', { class: 'btn btn-ghost btn-sm', href: `${pdfUrl(r)}?download=1`, text: 'Download PDF' }) : null,
-        ].filter(Boolean)
-      );
-      const parts = [];
-      if (r.status === 'P' || r.status === 'A' || r.status === 'R') {
-        parts.push(kit.el('div', { class: 'form-alert info', role: 'note' }, kit.el('span', { text: `This is a ${s.name.toLowerCase()} result and may change when the final report arrives.` })));
-      }
-      if (r.title) parts.push(kit.el('h3', { class: 'result-title', text: r.title }));
-      if (r.text) parts.push(kit.el('div', { class: 'result-text', text: r.text }));
-      if (r.format === 'PDF') parts.push(kit.el('iframe', { src: pdfUrl(r), title: r.title || `Result for ${order.accessionNumber}`, class: 'doc-frame result-frame' }));
-      content.replaceChildren(...parts);
-    };
-
-    let picker = null;
-    if (results.length > 1) {
-      picker = kit.select(
-        '',
-        results.map((r, i) => ({
-          value: String(r.id),
-          label: `${i === 0 ? 'Current · ' : ''}${resultStatus(r.status).name} · ${r.format === 'PDF' ? 'PDF' : 'Text'} · ${r.dateTime ? DT.format(new Date(r.dateTime)) : ''}`,
-        }))
-      );
-      picker.querySelector('option[value=""]')?.remove();
-      picker.classList.add('filter-select');
-      picker.setAttribute('aria-label', 'Result version');
-      picker.addEventListener('change', () => show(results.find((r) => String(r.id) === picker.value)));
-    }
-
-    const body = results.length
-      ? kit.el(
-          'div',
-          { class: 'result-view' },
-          picker ? kit.el('label', { class: 'result-version' }, kit.el('span', { text: `${plural(results.length, 'version')}:` }), picker) : null,
-          meta,
-          content
-        )
-      : kit.el('div', { class: 'empty' }, kit.el('strong', { text: 'No result yet' }), kit.el('span', { text: 'The report for this order has not been received.' }));
-
-    const panel = kit.el(
-      'div',
-      { class: 'entity-form' },
-      kit.el(
-        'div',
-        { class: 'chart-banner' },
-        kit.el('div', null, kit.el('span', { class: 'chart-id', text: order.patientName }), kit.el('span', { class: 'chart-issuer', text: [order.patientId, order.imagingFacilityName].filter(Boolean).join(' · ') })),
-        kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Open order', onclick: () => openOrder(order.id) })
-      ),
-      body
-    );
-    kit.open(`Result · ${order.accessionNumber}`, [order.procedureCode, order.orderDescription].filter(Boolean).join(' · ') || order.patientName, panel);
-    $('form-drawer').classList.add('drawer-results');
-    if (results.length) show(results[0]);
-  }
-
   /* ---------- Screen ---------- */
 
   async function loadImagingFacilities() {
@@ -1513,5 +1428,5 @@
     $('new-order').addEventListener('click', () => openNew());
   }
 
-  window.DivPACSOrders = { init, show, openNew, openOrder, openResults, openAudit, openDocuments };
+  window.DivPACSOrders = { init, show, openNew, openOrder, openResults: (id) => window.DivPACSImages.openReports(id), openAudit, openDocuments };
 })();
