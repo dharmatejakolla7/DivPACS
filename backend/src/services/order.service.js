@@ -271,6 +271,7 @@ function permissionsFor(actor, imagingFacilityId) {
     edit: access.can(actor.access, P.ORDERS_EDIT, imagingFacilityId),
     delete: access.can(actor.access, P.ORDERS_DELETE, imagingFacilityId),
     viewResults: access.can(actor.access, P.ORDER_RESULTS_VIEW, imagingFacilityId),
+    addResults: access.can(actor.access, P.ORDER_RESULTS_ADD, imagingFacilityId),
     viewAudit: access.can(actor.access, P.ORDERS_AUDIT, imagingFacilityId),
     viewDocuments: access.can(actor.access, P.ORDER_DOCUMENTS_VIEW, imagingFacilityId),
     addDocuments: access.can(actor.access, P.ORDER_DOCUMENTS_ADD, imagingFacilityId),
@@ -586,6 +587,30 @@ async function listResults(actor, orderId) {
 }
 
 /**
+ * Saves a report typed or dictated in the viewer: `final: false` keeps it preliminary; `final: true` signs it
+ * (corrected when the order already has a signed report).
+ */
+async function saveResult(actor, orderId, body = {}) {
+  const order = await loadVisible(actor, orderId);
+  if (!permissionsFor(actor, order.imagingFacilityId).addResults) throw forbidden('You do not have the "Can report on orders" privilege at this imaging facility.');
+
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  const errors = {};
+  if (!text) errors.text = 'Enter the report text.';
+  else if (text.length > 100000) errors.text = 'The report is too long (100000 characters at most).';
+  if (Object.keys(errors).length) throw new ValidationError(errors);
+
+  let status = 'P';
+  if (body.final === true) {
+    const existing = await orders.listResults(orderId);
+    status = existing.some((r) => r.status === 'F' || r.status === 'C') ? 'C' : 'F';
+  }
+  const id = await orders.saveResult(orderId, { status, text, physician: actor.displayName || actor.username }, actor.id);
+  const saved = (await orders.listResults(orderId)).find((r) => r.id === id);
+  return { ...saved, statusName: RESULT_STATUS_NAMES[saved.status] || saved.status };
+}
+
+/**
  * The PDF of one result of the order: `pdf` (bytes, from HL7) or `file` (full path of an uploaded report).
  */
 async function getResultPdf(actor, orderId, resultId) {
@@ -752,6 +777,7 @@ module.exports = {
   listVisits,
   PATIENT_CLASSES,
   listResults,
+  saveResult,
   getResultPdf,
   getAudit,
   listDocuments,

@@ -289,6 +289,31 @@ async function createPatient(values, issuer, imagingFacilityId, actorId, insuran
   return Number(result.recordset[0].Id);
 }
 
+/**
+ * Registers a patient that arrived with a DICOM study and is not in the system yet, keeping the Patient ID the sending system used.
+ * `values` are the PATIENT_COLUMNS fields; `patientId` may be null, in which case the database makes one up.
+ */
+async function createFromDicom(values, patientId, issuer, imagingFacilityId, actorId) {
+  const pool = await getPool();
+  const request = pool.request().input('Issuer', sql.NVarChar(64), issuer).input('ImagingFacilityId', sql.Int, imagingFacilityId).input('ActorId', sql.Int, actorId);
+  const keys = bind(request, values);
+  const idColumn = patientId ? 'PatientId, ' : '';
+  const idValue = patientId ? '@PatientId, ' : '';
+  if (patientId) request.input('PatientId', sql.NVarChar(64), patientId);
+  const result = await request.query(`
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+    DECLARE @New TABLE (Id BIGINT);
+    INSERT INTO dbo.Patients (IssuerOfPatientId, LASTUPDATEUSERID, ${idColumn}${keys.map((k) => PATIENT_COLUMNS[k].column).join(', ')})
+    OUTPUT inserted.InternalPatientId INTO @New (Id)
+    VALUES (@Issuer, @ActorId, ${idValue}${keys.map((k) => `@f_${k}`).join(', ')});
+    DECLARE @Id BIGINT = (SELECT Id FROM @New);
+    INSERT INTO dbo.PatientImagingFacilities (InternalPatientId, ImagingFacilityId, LinkedBy) VALUES (@Id, @ImagingFacilityId, @ActorId);
+    COMMIT;
+    SELECT @Id AS Id;`);
+  return Number(result.recordset[0].Id);
+}
+
 const STALE = 51001;
 const RULE_NUMBERS = [51002, 51003];
 /** Maps the stale (51001) and insurance-rule (51002, 51003) errors the SQL below raises. */
@@ -526,6 +551,7 @@ module.exports = {
   getInsurers,
   listInsurers,
   createPatient,
+  createFromDicom,
   updatePatient,
   linkImagingFacility,
   deletePatient,

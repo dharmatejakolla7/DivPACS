@@ -98,6 +98,14 @@ router.get(
   })
 );
 
+router.post(
+  '/:id/results',
+  requirePrivilege(P.ORDER_RESULTS_ADD),
+  withId(async (id, req, res) => {
+    res.status(201).json({ result: await orderService.saveResult(req.user, id, req.body) });
+  })
+);
+
 router.get(
   '/:id/results/:resultId/pdf',
   requirePrivilege(P.ORDER_RESULTS_VIEW),

@@ -8,6 +8,8 @@ const { createApp } = require('./app');
 const { ensureCertificate } = require('./utils/certificate');
 const { getPool, closePool } = require('./db/pool');
 const updateCheck = require('./services/update-check.service');
+const settings = require('./services/settings.service');
+const dicomReceiver = require('./services/dicom-scp.service');
 
 function listen(server, port, label) {
   return new Promise((resolve, reject) => {
@@ -31,6 +33,8 @@ async function start() {
   getPool()
     .then(() => {
       logger.info(`Connected to SQL Server ${config.db.server}:${config.db.port}/${config.db.database}`);
+      settings.onChange((keys) => keys.some((k) => k.startsWith('dicom.')) && dicomReceiver.reload());
+      dicomReceiver.start();
       return updateCheck.logDriftAtStartup();
     })
     .catch((err) => logger.error('Initial database connection failed; will retry on next request', err));
@@ -40,7 +44,7 @@ async function start() {
     if (stopping) return;
     stopping = true;
     logger.info(`${signal} received, shutting down ${config.serviceName}`);
-    await Promise.all(servers.map((s) => new Promise((r) => s.close(r))));
+    await Promise.all([...servers.map((s) => new Promise((r) => s.close(r))), dicomReceiver.stop()]);
     await closePool();
     process.exit(0);
   };

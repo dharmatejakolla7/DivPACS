@@ -51,6 +51,16 @@
             <a class="nav-item" href="#/settings" data-route="settings" data-requires="SETTINGS_ACCESS">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>Settings
             </a>
+            <button class="nav-item nav-parent" type="button" id="nav-logs" data-requires="SETTINGS_ACCESS" aria-expanded="false" aria-controls="nav-logs-sub">
+              <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 13h7M9 17h7" /></svg>
+              <span class="nav-label">Logs</span>
+              <svg class="nav-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+            <div class="nav-sub" id="nav-logs-sub" hidden>
+              <button class="nav-item nav-child" type="button" id="nav-communication-logs">
+                <svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg>Communication logs
+              </button>
+            </div>
           </div>
         </nav>
 
@@ -468,6 +478,8 @@
 
     <script src="/js/time.js"></script>
     <script src="/js/forms.js"></script>
+    <script src="/js/dicom-nodes.js"></script>
+    <script src="/js/comm-logs.js"></script>
     <script src="/js/directory.js"></script>
     <script src="/js/catalogs.js"></script>
     <script src="/js/patients.js"></script>

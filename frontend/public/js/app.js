@@ -524,6 +524,7 @@
     window.DivPACSPatients.init(shared);
     window.DivPACSOrders.init(shared);
     window.DivPACSSettings.init(shared);
+    window.DivPACSCommLogs.init(shared);
     window.DivPACSImages.init(shared);
     window.addEventListener('hashchange', route);
     route();
@@ -556,6 +557,7 @@
     const group = $('nav-admin');
     group.hidden = ![...group.querySelectorAll('[data-requires]')].some((n) => !n.hidden);
     if ($('nav-users-roles').hidden) $('nav-users-roles-sub').hidden = true;
+    if ($('nav-logs').hidden) $('nav-logs-sub').hidden = true;
   }
 
   /* ---------- Views (hash routing) ----------
@@ -644,6 +646,14 @@
     else if (name === 'orders') window.DivPACSOrders.show();
     else if (name === 'settings') window.DivPACSSettings.show();
   }
+
+  $('nav-logs').addEventListener('click', () => {
+    const open = $('nav-logs-sub').hidden;
+    $('nav-logs-sub').hidden = !open;
+    $('nav-logs').setAttribute('aria-expanded', String(open));
+    $('nav-logs').classList.toggle('open', open);
+  });
+  $('nav-communication-logs').addEventListener('click', (e) => window.DivPACSCommLogs.open(e.currentTarget));
 
   $('nav-users-roles').addEventListener('click', () => {
     const open = $('nav-users-roles-sub').hidden;

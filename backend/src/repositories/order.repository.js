@@ -555,6 +555,20 @@ async function listResults(orderId) {
   return result.recordset.map((r) => ({ ...mapResult(r), text: r.ResultText }));
 }
 
+/** Stores a typed or dictated report as a TEXT result; returns the new result id. */
+async function saveResult(orderId, { status, text, physician }, actorId) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('InternalOrderId', sql.BigInt, orderId)
+    .input('ResultStatus', sql.Char(1), status)
+    .input('ResultText', sql.NVarChar(sql.MAX), text)
+    .input('ResultingPhysician', sql.NVarChar(200), physician || null)
+    .input('ActorId', sql.Int, actorId)
+    .execute('dbo.usp_OrderResults_Save');
+  return Number(result.recordset[0].InternalResultId);
+}
+
 /** One result with its PDF bytes (HL7) or its uploaded document's file path (manual report), or null. */
 async function getResultPdf(resultId) {
   const pool = await getPool();
@@ -711,4 +725,4 @@ async function listAuditEvents(orderId) {
 
 const searchPhysiciansById = (userId, imagingFacilityIds) => searchPhysicians(null, imagingFacilityIds, 1, userId);
 
-module.exports = { PLAYERS, searchPhysicians, searchPhysiciansById, listDocuments, getDocument, addDocument, deleteDocument, addAuditEvent, listAuditEvents, listResults, getResultPdf, ORDER_COLUMNS, VISIT_COLUMNS, listVisits, getVisit, CUSTOM_SHORT, CUSTOM_LONG, listOrders, getOrder, createOrder, updateOrder, deleteOrder, getOrderLists, patientImagingFacilityIds };
+module.exports = { PLAYERS, searchPhysicians, searchPhysiciansById, listDocuments, getDocument, addDocument, deleteDocument, addAuditEvent, listAuditEvents, listResults, saveResult, getResultPdf, ORDER_COLUMNS, VISIT_COLUMNS, listVisits, getVisit, CUSTOM_SHORT, CUSTOM_LONG, listOrders, getOrder, createOrder, updateOrder, deleteOrder, getOrderLists, patientImagingFacilityIds };

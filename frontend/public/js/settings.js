@@ -16,58 +16,73 @@
     slot.textContent = message || '';
   }
 
-  function settingCard(s, canEdit, onSaved) {
-    const control = kit.input(s.key, { value: s.value, placeholder: s.placeholder, spellcheck: 'false', readonly: !canEdit });
-    const wrapper = kit.field(s.label, control, { wide: true });
-    wrapper.querySelector('label').after(kit.el('div', { class: 'field-hint', text: s.description }));
-
-    const status = kit.el('div', { class: 'field-hint' });
-    const using = s.isDefault ? 'Using the default folder' : 'Changed from the default';
-    status.textContent = `${using}: ${s.isDefault ? s.defaultValue : s.value}.${s.defaultValue && !s.isDefault ? ` Default: ${s.defaultValue}.` : ''}${
-      s.updatedAt ? ` Last changed ${when(s)}${s.updatedBy ? ` by ${s.updatedBy}` : ''}.` : ''
-    }`;
-
-    const saveBtn = kit.el('button', { type: 'submit', class: 'btn btn-primary', text: 'Save', disabled: true });
-
-    async function save(value) {
-      showError(wrapper, '');
-      saveBtn.disabled = true;
-      try {
-        await kit.sendJson('PUT', '/api/settings', { settings: { [s.key]: value } });
-        helpers.toast(`${s.label} was updated.`);
-        onSaved();
-      } catch (err) {
-        if (err.message === 'unauthenticated') return;
-        showError(wrapper, err.fields?.[s.key] || err.message);
-        saveBtn.disabled = false;
+  /** One table for every setting: option | value, and a single Save for whatever was changed. */
+  function settingsTable(data, onSaved) {
+    const canEdit = data.canEdit;
+    const inputs = new Map();
+    const errors = new Map();
+    const shown = (v) => v || '(blank)';
+    const body = kit.el('tbody');
+    let lastGroup = null;
+    for (const s of data.settings) {
+      if (s.group !== lastGroup) {
+        lastGroup = s.group;
+        body.append(kit.el('tr', { class: 'settings-group' }, kit.el('th', { colspan: '2', text: s.group })));
       }
+      const control = s.options
+        ? kit.el('select', { name: s.key, disabled: !canEdit }, s.options.map((o) => kit.el('option', { value: o, text: o, ...(o === (s.value || s.defaultValue) ? { selected: true } : {}) })))
+        : kit.input(s.key, { value: s.value, placeholder: s.placeholder || s.defaultValue, spellcheck: 'false', readonly: !canEdit });
+      const error = kit.el('div', { class: 'field-error', role: 'alert', hidden: true });
+      inputs.set(s.key, { control, s });
+      errors.set(s.key, error);
+      const note = s.isDefault ? `Default: ${shown(s.defaultValue)}.` : `Default: ${shown(s.defaultValue)}. Last changed ${when(s)}${s.updatedBy ? ` by ${s.updatedBy}` : ''}.`;
+      body.append(
+        kit.el(
+          'tr',
+          {},
+          kit.el('td', { style: 'vertical-align:top;width:40%' }, kit.el('strong', { text: s.label }), kit.el('div', { class: 'field-hint', text: s.description })),
+          kit.el('td', { style: 'vertical-align:top' }, control, kit.el('div', { class: 'field-hint', text: note }), error)
+        )
+      );
     }
 
-    control.addEventListener('input', () => {
-      saveBtn.disabled = control.value.trim() === s.value.trim();
-      wrapper.classList.toggle('changed', !saveBtn.disabled);
-    });
-
-    const resetBtn = kit.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Use default', disabled: s.isDefault });
-    resetBtn.addEventListener('click', async () => {
-      const ok = await kit.confirmDialog({
-        title: `Use the default ${s.label.toLowerCase()}?`,
-        message: `New uploads will go to ${s.defaultValue}. Documents already saved stay where they are and keep opening.`,
-        confirmLabel: 'Use default',
-      });
-      if (ok) save('');
-    });
+    const saveBtn = kit.el('button', { type: 'submit', class: 'btn btn-primary', text: 'Save changes', disabled: true });
+    const changed = () => [...inputs.values()].filter(({ control, s }) => control.value.trim() !== (s.value || (s.options ? s.defaultValue : '')).trim());
+    const refresh = () => {
+      saveBtn.disabled = !changed().length;
+    };
+    for (const { control } of inputs.values()) control.addEventListener('input', refresh);
 
     const form = kit.el(
       'form',
-      { class: 'form-grid', novalidate: true },
-      wrapper,
-      status,
-      canEdit ? kit.el('div', { class: 'form-field wide', style: 'display:flex;gap:10px' }, saveBtn, resetBtn) : null
+      { novalidate: true },
+      kit.el('table', { class: 'user-table' }, kit.el('thead', {}, kit.el('tr', {}, kit.el('th', { text: 'Option' }), kit.el('th', { text: 'Value' }))), body),
+      canEdit ? kit.el('div', { style: 'display:flex;gap:10px;margin-top:14px' }, saveBtn) : null
     );
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!saveBtn.disabled) save(control.value);
+      const edits = changed();
+      if (!edits.length) return;
+      for (const err of errors.values()) {
+        err.hidden = true;
+        err.textContent = '';
+      }
+      saveBtn.disabled = true;
+      try {
+        await kit.sendJson('PUT', '/api/settings', { settings: Object.fromEntries(edits.map(({ control, s }) => [s.key, control.value])) });
+        helpers.toast(edits.length === 1 ? 'The setting was saved.' : `${edits.length} settings were saved.`);
+        onSaved();
+      } catch (err) {
+        if (err.message === 'unauthenticated') return;
+        const fields = err.fields || {};
+        const keys = Object.keys(fields).filter((k) => errors.has(k));
+        for (const k of keys) {
+          errors.get(k).textContent = fields[k];
+          errors.get(k).hidden = false;
+        }
+        if (!keys.length) helpers.toast(err.message);
+        saveBtn.disabled = false;
+      }
     });
     return form;
   }
@@ -281,20 +296,18 @@
     }, 2000);
   }
 
+  function receiverStatus(r) {
+    const text = r.listening ? `The DICOM receiver is listening on port ${r.port} as AE title ${r.aeTitle}.` : r.error || 'The DICOM receiver is not running. Turn on Receive DICOM images below to start it.';
+    return kit.el('div', { class: `form-alert ${r.listening ? 'info' : r.error ? 'error' : 'info'}`, role: 'status', text });
+  }
+
   function render(data, folders) {
     const body = $('settings-body');
-    const groups = [...new Set(data.settings.map((s) => s.group))];
     body.replaceChildren(
       ...(data.canEdit ? [] : [kit.el('div', { class: 'form-alert info', role: 'note', text: 'You can view the settings but not change them. Changing them needs "Can change system settings".' })]),
       foldersPanel(folders, show),
-      ...groups.map((group) =>
-        kit.el(
-          'section',
-          { class: 'panel' },
-          kit.el('div', { class: 'panel-head' }, kit.el('h3', { text: group })),
-          data.settings.filter((s) => s.group === group).map((s) => settingCard(s, data.canEdit, show))
-        )
-      )
+      ...(data.dicomReceiver ? [receiverStatus(data.dicomReceiver)] : []),
+      kit.el('section', { class: 'panel' }, kit.el('div', { class: 'panel-head' }, kit.el('h3', { text: 'System settings' })), settingsTable(data, show))
     );
   }
 

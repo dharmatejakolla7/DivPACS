@@ -65,16 +65,199 @@
     return img;
   }
 
-  async function openViewer(id) {
-    let data;
-    try {
-      data = await kit.getJson(`/api/images/${id}`);
-    } catch (err) {
-      return helpers.toast(err.message);
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  /* ---------- Report templates (structured radiology report) ---------- */
+
+  const TEMPLATES = {
+    general: { label: 'General', technique: '', findings: '' },
+    xray: { label: 'X-ray (CR/DX)', technique: 'Frontal and lateral views were obtained.', findings: 'Lungs:\nPleura:\nHeart and mediastinum:\nBones and soft tissues:\n' },
+    ct: { label: 'CT', technique: 'Axial images were acquired. Coronal and sagittal reformats were reviewed. Contrast: none / IV / oral.', findings: '' },
+    mr: { label: 'MRI', technique: 'Multiplanar, multisequence MR images were obtained. Contrast: none / IV.', findings: '' },
+    us: { label: 'Ultrasound', technique: 'Real-time grayscale and Doppler imaging was performed.', findings: '' },
+    mammo: { label: 'Mammography', technique: 'Bilateral CC and MLO views were obtained.', findings: 'Breast composition:\nMasses:\nCalcifications:\nAsymmetry / distortion:\n' },
+  };
+  const MODALITY_TEMPLATE = { CR: 'xray', DX: 'xray', CT: 'ct', MR: 'mr', US: 'us', MG: 'mammo' };
+
+  /** Headings used by radiology departments: Exam, History, Comparison, Technique, Findings, Impression. */
+  function buildTemplate(key, ctx) {
+    const tpl = TEMPLATES[key] || TEMPLATES.general;
+    const s = ctx.study || {};
+    const lines = [
+      `EXAM: ${s.studyDescription || 'Imaging study'}`,
+      `PATIENT: ${ctx.name || ''}  ID: ${s.patientId || ''}  ACCESSION: ${s.accessionNumber || ''}`,
+      '',
+      'CLINICAL HISTORY / INDICATION:',
+      '',
+      '',
+      'COMPARISON:',
+      'None available.',
+      '',
+      'TECHNIQUE:',
+      tpl.technique,
+      '',
+      'FINDINGS:',
+      tpl.findings,
+      '',
+      'IMPRESSION:',
+      '1. ',
+    ];
+    return lines.join('\n');
+  }
+
+  const caretAfterFindings = (value) => {
+    const i = value.indexOf('FINDINGS:\n');
+    return i < 0 ? value.length : i + 'FINDINGS:\n'.length;
+  };
+
+  /** A saved report on a clean page, centred over the viewer. */
+  function showReport(r, ctx) {
+    const s = ctx.study || {};
+    const row = (k, v) => mk('div', { class: 'rp-meta' }, mk('span', { text: k }), mk('strong', { text: v || '-' }));
+    const when = r.dateTime ? new Date(r.dateTime).toLocaleString() : '';
+    const body = r.format === 'PDF' ? 'This report is a PDF document. Open it from the order.' : r.text || '';
+    const page = mk('div', { class: 'rp-page' }, mk('h2', { text: 'Radiology Report' }), mk('div', { class: 'rp-grid' }, row('Patient', ctx.name), row('Patient ID', s.patientId), row('Sex / DOB', `${s.sex || ''} ${dob(s.dateOfBirth)}`.trim()), row('Accession', s.accessionNumber), row('Exam', s.studyDescription), row('Status', r.statusName || r.status), row('Reported by', r.physician), row('Date', when)), mk('pre', { class: 'rp-text', text: body }));
+    const closeModal = () => {
+      document.removeEventListener('keydown', onEsc, true);
+      modal.remove();
+    };
+    const onEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      closeModal();
+    };
+    const print = () => {
+      const frame = mk('iframe', { class: 'rp-print-frame' });
+      document.body.append(frame);
+      const d = frame.contentDocument;
+      d.open();
+      d.write('<!doctype html><title>Report</title><style>body{font:14px/1.5 Georgia,serif;margin:32px}h2{margin:0 0 12px}.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-bottom:16px}pre{white-space:pre-wrap;font:inherit}.rp-meta span{color:#555;margin-right:6px}</style><body></body>');
+      d.body.append(page.cloneNode(true));
+      d.close();
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      setTimeout(() => frame.remove(), 1000);
+    };
+    const modal = mk('div', { class: 'vw-modal', role: 'dialog', 'aria-label': 'Report', onclick: (e) => { if (e.target === modal) closeModal(); } }, mk('div', { class: 'vw-modal-box' }, page, mk('div', { class: 'vw-modal-bar' }, mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Print', onclick: print }), mk('button', { type: 'button', class: 'btn btn-primary', text: 'Close', onclick: closeModal }))));
+    document.addEventListener('keydown', onEsc, true);
+    document.body.append(modal);
+  }
+
+  /** The reporting panel: typed or dictated text, saved to the order's results as preliminary or final. */
+  function reportPanel(ctx) {
+    const perms = ctx.permissions || {};
+    const canWrite = Boolean(perms.addResults);
+    const text = mk('textarea', { class: 'vw-rp-text', placeholder: canWrite ? 'Type or dictate the report...' : '', rows: '16', readonly: canWrite ? null : 'readonly' });
+    const status = mk('div', { class: 'field-hint vw-rp-status' });
+    const list = mk('div', { class: 'vw-rp-list' });
+    const panel = mk('aside', { class: 'vw-report' }, mk('div', { class: 'vw-rp-head', text: 'Report' }));
+    let recognition = null;
+    let listening = false;
+    let dirty = false;
+    let baseText = '';
+
+    const renderList = (results) => {
+      list.replaceChildren(
+        ...results.map((r) =>
+          mk('button', { type: 'button', class: 'vw-rp-item', title: 'Open report', onclick: () => showReport(r, ctx) }, mk('strong', { text: r.statusName || r.status }), mk('span', { text: ` - ${r.physician || r.sendingApplication || ''}` }), mk('div', { class: 'field-hint', text: r.dateTime ? new Date(r.dateTime).toLocaleString() : '' }))
+        )
+      );
+    };
+    const load = async () => {
+      if (!perms.viewResults) return;
+      try {
+        const { results } = await kit.getJson(`/api/orders/${ctx.orderId}/results`);
+        renderList(results);
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    };
+    const save = async (final) => {
+      if (final && !window.confirm('Sign this report as final? It is then stored as the order result.')) return;
+      status.textContent = 'Saving...';
+      try {
+        const { result } = await kit.sendJson('POST', `/api/orders/${ctx.orderId}/results`, { text: text.value, final });
+        dirty = false;
+        status.textContent = `Saved as ${result.statusName}.`;
+        if (final) text.value = '';
+        await load();
+      } catch (err) {
+        status.textContent = err.fields?.text || err.message;
+      }
+    };
+    const stop = () => {
+      if (recognition) {
+        recognition.onend = null;
+        try { recognition.stop(); } catch (e) { /* already stopped */ }
+      }
+      recognition = null;
+      listening = false;
+      mic.textContent = 'Dictate';
+      mic.classList.remove('active');
+    };
+    const start = () => {
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || 'en-US';
+      if (!text.value.trim()) {
+        text.value = buildTemplate(tplSelect.value, ctx);
+        text.setSelectionRange(caretAfterFindings(text.value), caretAfterFindings(text.value));
+      }
+      const pos = text.selectionStart ?? text.value.length;
+      baseText = text.value.slice(0, pos);
+      const afterText = text.value.slice(text.selectionEnd ?? pos);
+      recognition.onresult = (e) => {
+        let finals = '';
+        let interim = '';
+        for (let i = 0; i < e.results.length; i += 1) (e.results[i].isFinal ? (finals += e.results[i][0].transcript) : (interim += e.results[i][0].transcript));
+        const spoken = (finals + interim).trim();
+        const spaced = baseText + (baseText && spoken && !/\s$/.test(baseText) ? ' ' : '') + spoken;
+        text.value = spaced + afterText;
+        text.setSelectionRange(spaced.length, spaced.length);
+        dirty = true;
+      };
+      recognition.onerror = (e) => { status.textContent = e.error === 'not-allowed' ? 'Microphone access was blocked.' : `Dictation stopped: ${e.error}`; stop(); };
+      recognition.onend = () => { if (listening) start(); };
+      listening = true;
+      mic.textContent = 'Stop dictation';
+      mic.classList.add('active');
+      recognition.start();
+    };
+    const mic = mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Dictate', onclick: () => (listening ? stop() : start()) });
+    text.addEventListener('input', () => { dirty = true; });
+    const defaultKey = MODALITY_TEMPLATE[String(ctx.study?.modalities || '').split('\\')[0]] || 'general';
+    const tplSelect = mk('select', { class: 'vw-rp-tpl', 'aria-label': 'Report template' }, Object.entries(TEMPLATES).map(([k, v]) => mk('option', { value: k, text: v.label, selected: k === defaultKey ? 'selected' : null })));
+    const applyTemplate = () => {
+      if (text.value.trim() && !window.confirm('Replace the current report text with the template?')) return;
+      text.value = buildTemplate(tplSelect.value, ctx);
+      dirty = false;
+      text.focus();
+      text.setSelectionRange(caretAfterFindings(text.value), caretAfterFindings(text.value));
+    };
+
+    if (canWrite) {
+      if (canWrite && !text.value) text.value = buildTemplate(defaultKey, ctx);
+      panel.append(mk('div', { class: 'vw-rp-bar' }, tplSelect, mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Apply template', onclick: applyTemplate })), text);
+      const bar = mk('div', { class: 'vw-rp-bar' });
+      if (SpeechRec) bar.append(mic);
+      bar.append(mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Save draft', onclick: () => save(false) }), mk('button', { type: 'button', class: 'btn btn-primary', text: 'Sign final', onclick: () => save(true) }));
+      panel.append(bar);
+      if (!SpeechRec) status.textContent = 'Dictation needs Chrome or Edge on https or localhost. You can still type the report.';
     }
+    panel.append(status, list);
+    if (!canWrite && !perms.viewResults) panel.append(mk('div', { class: 'field-hint', text: 'You do not have access to reports for this order.' }));
+    load();
+    return { panel, stop, isDirty: () => dirty && Boolean(text.value.trim()) };
+  }
+
+  /** Opens the viewer for an order. ctx.series may be empty: the viewer then opens blank. */
+  async function launch(ctx) {
     if (!window.dicomParser) return helpers.toast('The image viewer library did not load.');
-    const { study, series } = data;
-    const name = `${study.lastName || study.dicomPatientName || 'Unknown'}${study.firstName ? `, ${study.firstName}` : ''}`;
+    const { series } = ctx;
+    const study = ctx.study;
+    const name = ctx.name;
+    const report = ctx.orderId ? reportPanel(ctx) : null;
     const st = { center: 0, width: 1, invert: false, zoom: 1, panX: 0, panY: 0 };
     const cache = new Map();
     let stack = [];
@@ -93,13 +276,18 @@
       window.removeEventListener('mouseup', onUp);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('keydown', onKey);
+      if (report) report.stop();
       overlay.remove();
+    };
+    const tryClose = () => {
+      if (report?.isDirty() && !window.confirm('The report has not been saved. Close the viewer anyway?')) return;
+      close();
     };
     const overlay = mk(
       'div',
       { class: 'vw-overlay', role: 'dialog', 'aria-label': 'Image viewer' },
-      mk('div', { class: 'vw-banner' }, mk('strong', { text: name }), mk('span', { text: ` ${study.patientId || ''} ${study.sex || ''} ${dob(study.dateOfBirth)} · ${study.studyDescription || 'Study'} · ${(study.modalities || '').replace(/\\/g, ', ')} · Acc ${study.accessionNumber || '-'}` }), mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Close', onclick: close })),
-      mk('div', { class: 'vw-layout' }, thumbs, mk('div', { class: 'vw-main' }, mk('div', { class: 'vw-tools' }, tool('Invert', () => { st.invert = !st.invert; draw(); }), tool('Fit', () => { Object.assign(st, { zoom: 1, panX: 0, panY: 0 }); draw(); }), tool('Reset W/L', () => { if (img?.defC !== undefined) { st.center = img.defC; st.width = img.defW; draw(); } }), mk('span', { class: 'field-hint', text: 'Wheel: scroll · Left-drag: window/level · Right-drag: zoom · Middle-drag: pan · Esc: close' })), stage))
+      mk('div', { class: 'vw-banner' }, mk('strong', { text: name }), mk('span', { text: ` ${study.patientId || ''} ${study.sex || ''} ${dob(study.dateOfBirth)} · ${study.studyDescription || 'Order'} · ${(study.modalities || '').replace(/\\/g, ', ')} · Acc ${study.accessionNumber || '-'}` }), mk('button', { type: 'button', class: 'btn btn-ghost', text: 'Close', onclick: tryClose })),
+      mk('div', { class: 'vw-layout' }, series.length ? thumbs : '', mk('div', { class: 'vw-main' }, mk('div', { class: 'vw-tools' }, tool('Invert', () => { st.invert = !st.invert; draw(); }), tool('Fit', () => { Object.assign(st, { zoom: 1, panX: 0, panY: 0 }); draw(); }), tool('Reset W/L', () => { if (img?.defC !== undefined) { st.center = img.defC; st.width = img.defW; draw(); } }), mk('span', { class: 'field-hint', text: 'Wheel: scroll · Left-drag: window/level · Right-drag: zoom · Middle-drag: pan · Esc: close' })), stage), report ? report.panel : '')
     );
     document.body.append(overlay);
 
@@ -213,7 +401,8 @@
     const onUp = () => { drag = null; };
     const onResize = () => { fit(); draw(); };
     const onKey = (e) => {
-      if (e.key === 'Escape') return close();
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'Escape') return tryClose();
       const k = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
       if (k) { e.preventDefault(); show(idx + k); } else if (e.key === 'Home') show(0); else if (e.key === 'End') show(stack.length - 1);
     };
@@ -227,19 +416,46 @@
     requestAnimationFrame(() => {
       fit();
       if (series.length) pick(0);
-      else msg.textContent = 'This study has no images.';
-      canvas.focus();
+      else msg.textContent = ctx.emptyMessage || 'No images have been received for this order yet.';
+      if (!report) canvas.focus();
     });
+  }
+
+  /** Opens the viewer on one study (its own patient banner, no report panel). */
+  async function openViewer(id) {
+    let data;
+    try {
+      data = await kit.getJson(`/api/images/${id}`);
+    } catch (err) {
+      return helpers.toast(err.message);
+    }
+    const { study, series } = data;
+    return launch({ study, series, name: `${study.lastName || study.dicomPatientName || 'Unknown'}${study.firstName ? `, ${study.firstName}` : ''}` });
   }
 
   /* ---------- Order entry point ---------- */
 
-  /** Opens the newest study linked to the order, or says there are none. */
+  /**
+   * Opens the viewer for the order: every study linked to it (blank when none), plus the reporting panel.
+   */
   async function openForOrder(orderId) {
     try {
-      const { studies } = await kit.getJson(`/api/images?orderId=${encodeURIComponent(orderId)}&limit=1`);
-      if (!studies.length) return helpers.toast('No images have been received for this order yet.');
-      return openViewer(studies[0].id);
+      const { order } = await kit.getJson(`/api/orders/${encodeURIComponent(orderId)}`);
+      let series = [];
+      if (helpers.hasPrivilege('IMAGES_VIEW')) {
+        const { studies } = await kit.getJson(`/api/images?orderId=${encodeURIComponent(orderId)}&limit=50`);
+        const loaded = await Promise.all(studies.map((s) => kit.getJson(`/api/images/${s.id}`)));
+        series = loaded.flatMap((d) => d.series);
+      }
+      const modalities = [...new Set(series.map((s) => s.modality).filter(Boolean))].join('\\') || order.modality || '';
+      return launch({
+        orderId: order.id,
+        permissions: order.permissions,
+        description: order.orderDescription || order.procedureDescription || '',
+        name: order.patientName || 'Unknown',
+        study: { patientId: order.patientId, sex: order.patientSex, dateOfBirth: order.patientDateOfBirth, studyDescription: order.orderDescription || order.procedureDescription, modalities, accessionNumber: order.accessionNumber },
+        series,
+      });
     } catch (err) {
       if (err.message !== 'unauthenticated') helpers.toast(err.message);
       return undefined;

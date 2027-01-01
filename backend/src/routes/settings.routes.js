@@ -3,6 +3,8 @@
 const express = require('express');
 const settings = require('../services/settings.service');
 const folders = require('../services/document-folder.service');
+const dicomReceiver = require('../services/dicom-scp.service');
+const commLog = require('../services/communication-log.service');
 const { P } = require('../services/privilege.service');
 const { requireAuth, requirePrivilege } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
@@ -14,7 +16,7 @@ router.get(
   '/',
   requirePrivilege(P.SETTINGS_ACCESS),
   asyncHandler(async (req, res) => {
-    res.set('Cache-Control', 'no-store').json(await settings.list(req.user));
+    res.set('Cache-Control', 'no-store').json({ ...(await settings.list(req.user)), dicomReceiver: dicomReceiver.status() });
   })
 );
 
@@ -23,6 +25,14 @@ router.put(
   requirePrivilege(P.SETTINGS_EDIT),
   asyncHandler(async (req, res) => {
     res.set('Cache-Control', 'no-store').json(await settings.update(req.body, req.user));
+  })
+);
+
+router.get(
+  '/logs/communication',
+  requirePrivilege(P.SETTINGS_ACCESS),
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await commLog.list(req.query));
   })
 );
 
