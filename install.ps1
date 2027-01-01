@@ -417,6 +417,12 @@ function Invoke-Npm([string[]]$NpmArgs) {
 
 function Install-AppService($Settings) {
   Write-Step "Installing Windows service $($Settings.ServiceName)"
+  # node-windows reports 'already installed' when a wrapper exists in daemon\, even if Windows has no such service.
+  # Leftover wrapper files (e.g. from an old download) are removed when the service is not registered.
+  if (-not (Get-Service -Name $Settings.ServiceName -ErrorAction SilentlyContinue)) {
+    $stale = Join-Path $Root 'backend\src\daemon'
+    if (Test-Path $stale) { Remove-Item (Join-Path $stale '*') -Recurse -Force -ErrorAction SilentlyContinue }
+  }
   $npmCmd = (Get-Command npm.cmd).Source
   $p = Start-Process $npmCmd -ArgumentList 'run', 'service:install' -WorkingDirectory $Root -NoNewWindow -PassThru
   if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Warn2 'service:install did not exit in 3 minutes; checking the service anyway.' }
